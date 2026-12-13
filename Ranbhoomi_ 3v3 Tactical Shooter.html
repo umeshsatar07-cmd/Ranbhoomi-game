@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ranbhoomi: 3v3 Tactical Shooter</title>
+<meta name="claude:search" content="Ranbhoomi is a browser top-down tactical shooter set in a desert compound, in the spirit of Indian mobile battle royale and gun games. You pick a rifle, queue into a simulated 3v3 team deathmatch against AI operators, and fight with keyboard and mouse or twin-stick touch controls. Similar to Free Fire, BGMI or other competitive military shooters.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@500;600&family=Teko:wght@500;700&display=swap">
+<style>
+:root{--n:#151b10;--o:#3c4a2a;--o2:#6b7d49;--k:#ff9933;--g:#2ba84a;--r:#d8402e;--c:#f2eedf;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--n);color:var(--c);font:500 17px/1.5 Hind,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+section{position:fixed;inset:0;display:none;overflow:auto;padding:calc(34px + env(safe-area-inset-top,0px)) clamp(20px,6vw,90px) calc(34px + env(safe-area-inset-bottom,0px))}
+body[data-s=lobby] #lobby,body[data-s=mm] #mm{display:block}
+body[data-s=end] #end{display:grid;place-content:center start}
+#lobby,#mm{background:repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 64px),repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 64px),var(--n)}
+#end{background:#151b10f2}
+#lobby::before{content:"";position:fixed;left:0;right:0;top:0;height:9px;background:linear-gradient(var(--k) 33%,#fff 0 66%,var(--g) 0)}
+.wrap{max-width:760px}
+h1{font:700 clamp(100px,24vw,270px)/1.1 Teko,Impact,sans-serif;margin:0;letter-spacing:-.01em}
+h2{font:700 38px/1 Teko,Impact,sans-serif;margin:26px 0 8px}
+.lead{max-width:560px;font-size:19px;margin:0 0 22px}
+label{font-weight:600}
+input[type=text]{font:inherit;background:transparent;color:inherit;border:0;border-bottom:2px solid var(--o2);padding:6px 0;width:260px}
+input[type=text]:focus-visible{outline:none;border-color:var(--k)}
+#guns{display:grid;border-top:1px solid #ffffff33;margin:10px 0 24px}
+#guns label{position:relative;display:grid;grid-template-columns:140px 1fr 120px;align-items:center;gap:14px;padding:12px 14px;border-bottom:1px solid #ffffff33;border-left:4px solid transparent;cursor:pointer;font-weight:500}
+#guns label:has(input:checked){border-left-color:var(--k);background:#ff993318}
+#guns label:has(input:focus-visible){outline:2px solid var(--c);outline-offset:-2px}
+#guns input{position:absolute;opacity:0}
+.nm{font:700 34px/1 Teko,Impact,sans-serif}
+.st{display:grid;gap:4px}
+.st i{height:5px;background:#ffffff22;position:relative}
+.st i::after{content:"";position:absolute;inset:0;width:calc(var(--w)*100%);background:var(--k)}
+button{font:700 30px/1 Teko,Impact,sans-serif;letter-spacing:.02em;background:var(--k);color:#1a1405;border:0;border-radius:2px;padding:12px 32px;cursor:pointer}
+button.alt{background:transparent;color:var(--c);box-shadow:inset 0 0 0 2px var(--o2)}
+button:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.note{max-width:560px;opacity:.75;font-size:15px}
+#slots{list-style:none;padding:0;margin:20px 0;max-width:520px}
+#slots li{display:grid;grid-template-columns:1fr auto 72px;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff22;animation:in .25s}
+#slots em{font-style:normal;opacity:.7;text-align:right}
+.t0{color:var(--g)}.t1{color:var(--r)}
+table{border-collapse:collapse;width:100%;max-width:520px;margin:14px 0 24px}
+td,th{padding:7px 10px;text-align:left;border-bottom:1px solid #ffffff22}
+th:nth-child(n+2),td:nth-child(n+2){text-align:right}
+#res{font:700 clamp(90px,20vw,200px)/1.1 Teko,Impact,sans-serif}
+#hud{display:none;position:fixed;inset:0;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none;font-family:Teko,Impact,sans-serif}
+body[data-s=game] #hud{display:block}
+#score{position:absolute;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:flex;gap:22px;align-items:baseline;font-size:48px;line-height:1;text-shadow:0 2px 0 #0008}
+#score span{font-size:30px;font-variant-numeric:tabular-nums}
+#sa{color:var(--g)}#sb{color:var(--r)}
+#feed{position:absolute;right:16px;top:calc(12px + env(safe-area-inset-top,0px));list-style:none;margin:0;padding:0;text-align:right;font:600 16px/1.5 Hind,sans-serif}
+#feed li{background:#151b10cc;padding:2px 10px;margin-bottom:3px;animation:in .2s}
+#vit{position:absolute;left:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+#hpb{width:240px;height:10px;background:#0006;outline:2px solid #151b10aa;margin-bottom:4px}
+#hp{display:block;height:100%;background:var(--g);transition:width .1s}
+#am{font-size:64px;line-height:1;text-shadow:0 2px 0 #0008}#gn{font-size:24px;margin-left:10px}
+@keyframes in{from{opacity:0;transform:translateX(-12px)}}
+@media(max-width:560px){#guns label{grid-template-columns:1fr 90px}.ds{display:none}#hpb{width:160px}#am{font-size:46px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body data-s="lobby">
+<canvas id="cv"></canvas>
+<div id="hud">
+ <div id="score"><b id="sa">0</b><span id="tm">3:00</span><b id="sb">0</b></div>
+ <ol id="feed"></ol>
+ <div id="vit"><div id="hpb"><i id="hp"></i></div><div><b id="am">30</b><span id="gn"></span></div></div>
+</div>
+<section id="lobby"><div class="wrap">
+ <h1 lang="hi">रणभूमि</h1>
+ <p class="lead">Ranbhoomi is a 3v3 tactical shooter. Hold the compounds. First squad to 20 kills wins, or the one ahead when three minutes run out.</p>
+ <p><label for="cs">Callsign</label><br><input id="cs" type="text" maxlength="14" value="Rakshak_07" autocomplete="off"></p>
+ <h2>Choose your rifle</h2>
+ <div id="guns" role="radiogroup"></div>
+ <p><button id="go">Find match</button></p>
+ <p class="note">WASD moves. The mouse aims and holding it fires. R reloads, Space dashes. On a phone, the left thumb moves and the right thumb aims and fires. Bars show damage, fire rate and mobility.</p>
+ <p class="note">Squad-mates and rivals are AI operators here. Live PvP across devices needs a game server.</p>
+</div></section>
+<section id="mm"><div class="wrap"><h2>Building your lobby</h2><p id="mmst"></p><ul id="slots"></ul></div></section>
+<section id="end"><div class="wrap">
+ <div id="res" lang="hi"></div><p id="sum"></p><table id="tb"></table>
+ <p><button id="again">Rematch</button> <button class="alt" id="back">Change rifle</button></p>
+</div></section>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),cv=$('#cv'),g=cv.getContext('2d'),W=1800,H=1200,R=15,wait=ms=>new Promise(r=>setTimeout(r,ms));
+const GUNS={
+ak:{n:'AK-203',t:'Assault rifle. Balanced and reliable.',dmg:15,rate:9,mag:30,rl:1.5,spr:.06,v:640,mv:1},
+x95:{n:'X-95',t:'Bullpup SMG. Fast, built for close range.',dmg:9,rate:14,mag:35,rl:1.3,spr:.11,v:600,mv:1.12},
+sig:{n:'SIG 716',t:'Marksman rifle. Slow, hits hard.',dmg:44,rate:2.4,mag:10,rl:1.9,spr:.012,v:820,mv:.94}};
+$('#guns').innerHTML=Object.entries(GUNS).map(([k,o],i)=>`<label><input type=radio name=gun value=${k} ${i?'':'checked'}><span class=nm>${o.n}</span><span class=ds>${o.t}</span><span class=st><i style="--w:${o.dmg/45}"></i><i style="--w:${o.rate/14}"></i><i style="--w:${o.mv/1.15}"></i></span></label>`).join('');
+const B=[[300,220,220,36],[300,220,36,190],[300,944,220,36],[300,790,36,190],[560,500,70,70],[560,630,70,70],[430,580,60,60],[640,300,36,140],[640,760,36,140]];
+const WL=[[-60,-60,W+120,60],[-60,H,W+120,60],[-60,-60,60,H+120],[W,-60,60,H+120],...B,...B.map(([a,b,w,h])=>[W-a-w,b,w,h]),[840,100,120,40],[840,1060,120,40],[820,540,160,120],[860,300,80,36],[860,864,80,36]];
+const hit=(x,y,r)=>WL.some(([a,b,w,h])=>x+r>a&&x-r<a+w&&y+r>b&&y-r<b+h);
+const los=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,n=Math.ceil(Math.hypot(dx,dy)/14);for(let i=1;i<n;i++)if(hit(a.x+dx*i/n,a.y+dy*i/n,1))return false;return true};
+const mv=(e,dx,dy)=>{if(!hit(e.x+dx,e.y,R))e.x+=dx;if(!hit(e.x,e.y+dy,R))e.y+=dy};
+const ang=d=>Math.atan2(Math.sin(d),Math.cos(d));
+const mk=(name,team,gun)=>({name,team,gun:GUNS[gun],x:0,y:0,a:0,hp:100,ammo:0,rl:0,cd:0,k:0,d:0,dead:0,dash:0,dc:0,inv:0,fl:0,t:Math.random()*9,wp:null,stuck:0});
+const spawn=e=>{e.x=e.team?W-130:130;e.y=120+Math.random()*960;e.hp=100;e.ammo=e.gun.mag;e.rl=0;e.dead=0;e.inv=1.5;e.a=e.team?Math.PI:0};
+let P,ALL=[],BL=[],PT=[],sc=[0,0],tl=0,run=0,last=0,shake=0,hm=0,vig=0,busy=0,tch=0;
+const K={},M={x:innerWidth/2+100,y:innerHeight/2,d:0},T={},feed=$('#feed');
+const go=s=>document.body.dataset.s=s;
+const fit=()=>{const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d};
+addEventListener('resize',fit);fit();
+addEventListener('keydown',e=>{K[e.code]=1;if(!run)return;if(e.code==='KeyR')rel(P);if(/^(Space|Arrow)/.test(e.code))e.preventDefault()});
+addEventListener('keyup',e=>K[e.code]=0);
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){tch=1;T[e.pointerId]={x:e.clientX,y:e.clientY,l:e.clientX<innerWidth/2,dx:0,dy:0}}else{M.d=1;M.x=e.clientX;M.y=e.clientY}});
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch'){const t=T[e.pointerId];if(t){t.dx=e.clientX-t.x;t.dy=e.clientY-t.y}}else{M.x=e.clientX;M.y=e.clientY}});
+const up=e=>{delete T[e.pointerId];if(e.pointerType!=='touch')M.d=0};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+const rel=e=>{if(!e.rl&&e.ammo<e.gun.mag&&e.dead<=0)e.rl=e.gun.rl};
+const spark=(x,y,c,n)=>{for(let i=0;i<n;i++){const a=Math.random()*6.3,s=60+Math.random()*160;PT.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c})}};
+const kf=(a,b)=>{const li=document.createElement('li');li.innerHTML=`<b class=t${a.team}>${a.name}</b> ${a.gun.n} <b class=t${b.team}>${b.name}</b>`;feed.prepend(li);setTimeout(()=>li.remove(),4500);while(feed.children.length>5)feed.lastChild.remove()};
+function fire(e){const G=e.gun;if(e.cd>0||e.rl>0||e.dead>0)return;if(e.ammo<=0){e.rl=G.rl;return}
+ e.cd=1/G.rate;e.ammo--;const a=e.a+(Math.random()-.5)*G.spr*(e===P?1:1.6);
+ BL.push({x:e.x+Math.cos(e.a)*26,y:e.y+Math.sin(e.a)*26,vx:Math.cos(a)*G.v,vy:Math.sin(a)*G.v,dmg:G.dmg,o:e,life:1.3});
+ e.fl=.06;if(e===P)shake=Math.min(shake+2,5);if(e.ammo<=0)e.rl=G.rl}
+function ctl(dt){
+ let x=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),y=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0),f=M.d,at=0;
+ for(const t of Object.values(T)){if(t.l){x=Math.max(-1,Math.min(1,t.dx/50));y=Math.max(-1,Math.min(1,t.dy/50))}else if(Math.hypot(t.dx,t.dy)>14){P.a=Math.atan2(t.dy,t.dx);f=1;at=1}}
+ if(!at&&!tch)P.a=Math.atan2(M.y-innerHeight/2,M.x-innerWidth/2);
+ const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}
+ if(K.Space&&P.dc<=0&&(x||y)){P.dash=.14;P.dc=2}
+ const sp=(P.dash>0?720:210)*P.gun.mv;mv(P,x*sp*dt,y*sp*dt);
+ if(f)fire(P)}
+function ai(e,dt){
+ let tg=null,bd=650,x=0,y=0;const sp=175*e.gun.mv,ox=e.x,oy=e.y;
+ for(const o of ALL)if(o.team!==e.team&&o.dead<=0){const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<bd&&los(e,o)){bd=d;tg=o}}
+ if(tg){const ta=Math.atan2(tg.y-e.y,tg.x-e.x),df=ang(ta-e.a),f=bd>330?1:bd<190?-1:0,s=Math.sin(e.t*1.4+e.x*.01)*.8;
+  e.a+=df*Math.min(1,dt*5);x=Math.cos(ta)*f-Math.sin(ta)*s;y=Math.sin(ta)*f+Math.cos(ta)*s;
+  if(Math.abs(df)<.18&&Math.random()<.92)fire(e)}
+ else{if(!e.wp||Math.hypot(e.wp.x-e.x,e.wp.y-e.y)<40||e.stuck>.8){e.wp={x:150+Math.random()*1500,y:100+Math.random()*1000};e.stuck=0}
+  const ta=Math.atan2(e.wp.y-e.y,e.wp.x-e.x);e.a+=ang(ta-e.a)*Math.min(1,dt*6);x=Math.cos(ta);y=Math.sin(ta);if(e.ammo<e.gun.mag*.4)rel(e)}
+ mv(e,x*sp*dt,y*sp*dt);if(!tg&&Math.hypot(e.x-ox,e.y-oy)<sp*dt*.3)e.stuck+=dt}
+function upd(dt){
+ tl-=dt;shake=Math.max(0,shake-dt*20);hm-=dt;vig-=dt;
+ if(tl<=0||sc[0]>=20||sc[1]>=20)return fin();
+ for(const e of ALL){e.cd-=dt;e.fl-=dt;e.inv-=dt;e.dc-=dt;e.dash-=dt;e.t+=dt;
+  if(e.rl>0){e.rl-=dt;if(e.rl<=0){e.rl=0;e.ammo=e.gun.mag}}
+  if(e.dead>0){e.dead-=dt;if(e.dead<=0)spawn(e);continue}
+  e===P?ctl(dt):ai(e,dt)}
+ for(const b of BL){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+  if(hit(b.x,b.y,1)){b.life=0;spark(b.x,b.y,'#7a6a40',4);continue}
+  for(const o of ALL){if(o.dead>0||o.inv>0||o.team===b.o.team)continue;
+   if(Math.hypot(o.x-b.x,o.y-b.y)<R){b.life=0;o.hp-=b.dmg;spark(b.x,b.y,'#d8402e',6);if(b.o===P)hm=.18;if(o===P){vig=.3;shake=Math.max(shake,4)}
+    if(o.hp<=0){o.dead=3;o.d++;b.o.k++;sc[b.o.team]++;kf(b.o,o)}break}}}
+ BL=BL.filter(b=>b.life>0);
+ for(const p of PT){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt*2.5}PT=PT.filter(p=>p.l>0);
+ const s=Math.max(0,tl|0);$('#sa').textContent=sc[0];$('#sb').textContent=sc[1];$('#tm').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');
+ const h=$('#hp');h.style.width=Math.max(0,P.hp)+'%';h.style.background=P.hp<35?'var(--r)':'var(--g)';
+ $('#am').textContent=P.dead>0?'Down '+Math.ceil(P.dead):P.rl>0?'Reloading':P.ammo;$('#gn').textContent=P.gun.n}
+function draw(){
+ const d=devicePixelRatio||1,Z=Math.max(.55,Math.min(1,innerWidth/1200)),vw=innerWidth/Z,vh=innerHeight/Z;
+ g.setTransform(d*Z,0,0,d*Z,0,0);g.fillStyle='#151b10';g.fillRect(0,0,vw,vh);
+ g.save();g.translate(vw/2-P.x+(Math.random()-.5)*shake,vh/2-P.y+(Math.random()-.5)*shake);
+ g.fillStyle='#d3bf93';g.fillRect(0,0,W,H);
+ g.fillStyle='#2ba84a22';g.fillRect(0,0,260,H);g.fillStyle='#d8402e22';g.fillRect(W-260,0,260,H);
+ g.strokeStyle='#78582b2a';g.lineWidth=2;g.beginPath();for(let i=0;i<=W;i+=100){g.moveTo(i,0);g.lineTo(i,H)}for(let i=0;i<=H;i+=100){g.moveTo(0,i);g.lineTo(W,i)}g.stroke();
+ g.fillStyle='#2814084d';for(const[a,b,w,h]of WL)g.fillRect(a+9,b+11,w,h);
+ g.fillStyle='#3c4a2a';g.strokeStyle='#6b7d49';g.lineWidth=3;for(const[a,b,w,h]of WL){g.fillRect(a,b,w,h);g.strokeRect(a+1.5,b+1.5,w-3,h-3)}
+ g.lineWidth=3;g.strokeStyle='#ffd27a';g.beginPath();for(const b of BL){g.moveTo(b.x,b.y);g.lineTo(b.x-b.vx*.035,b.y-b.vy*.035)}g.stroke();
+ for(const p of PT){g.globalAlpha=p.l;g.fillStyle=p.c;g.fillRect(p.x-2,p.y-2,4,4)}g.globalAlpha=1;
+ g.font='600 13px Hind,sans-serif';g.textAlign='center';
+ for(const e of ALL){if(e.dead>0)continue;
+  g.globalAlpha=e.inv>0&&(e.inv*12|0)%2?.35:1;
+  g.save();g.translate(e.x,e.y);g.fillStyle='#28140840';g.beginPath();g.arc(4,6,R,0,7);g.fill();g.rotate(e.a);
+  g.fillStyle='#1b1b16';g.fillRect(6,-3.5,24,7);
+  if(e.fl>0){g.fillStyle='#ffe29a';g.beginPath();g.arc(35,0,9,0,7);g.fill()}
+  g.fillStyle=e===P?'#ff9933':e.team?'#d8402e':'#2ba84a';g.beginPath();g.arc(0,0,R,0,7);g.fill();
+  g.lineWidth=3;g.strokeStyle='#f2eedf';g.stroke();g.restore();
+  if(e!==P){g.fillStyle='#151b10';g.fillRect(e.x-18,e.y-30,36,5);g.fillStyle=e.team?'#d8402e':'#2ba84a';g.fillRect(e.x-18,e.y-30,36*Math.max(0,e.hp)/100,5);g.fillStyle='#151b10';g.fillText(e.name,e.x,e.y-36)}}
+ g.globalAlpha=1;
+ if(P.rl>0&&P.dead<=0){g.strokeStyle='#f2eedf';g.lineWidth=4;g.beginPath();g.arc(P.x,P.y,R+9,-1.57,-1.57+6.28*(1-P.rl/P.gun.rl));g.stroke()}
+ g.restore();
+ if(vig>0){g.fillStyle=`rgba(216,64,46,${Math.min(.3,vig)})`;g.fillRect(0,0,vw,vh)}
+ if(hm>0&&!tch){const x=M.x/Z,y=M.y/Z;g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();for(const s of[[-1,-1],[1,-1],[-1,1],[1,1]]){g.moveTo(x+s[0]*6,y+s[1]*6);g.lineTo(x+s[0]*14,y+s[1]*14)}g.stroke()}
+ const mw=190,mh=127,mx=vw-mw-14,my=vh-mh-14;
+ g.fillStyle='#151b10cc';g.fillRect(mx,my,mw,mh);g.fillStyle='#6b7d49';
+ for(const[a,b,w,h]of WL.slice(4))g.fillRect(mx+a*mw/W,my+b*mh/H,Math.max(2,w*mw/W),Math.max(2,h*mh/H));
+ for(const e of ALL){if(e.dead>0||(e.team&&!los(P,e)&&Math.hypot(e.x-P.x,e.y-P.y)>450))continue;g.fillStyle=e===P?'#ff9933':e.team?'#d8402e':'#2ba84a';g.beginPath();g.arc(mx+e.x*mw/W,my+e.y*mh/H,e===P?4:3,0,7);g.fill()}}
+function loop(t){if(!run)return;const dt=Math.min(.03,(t-last)/1000||0);last=t;upd(dt);draw();if(run)requestAnimationFrame(loop)}
+function start(){ALL.forEach(e=>{e.k=e.d=0;e.dc=0;spawn(e)});BL=[];PT=[];sc=[0,0];tl=180;shake=0;feed.innerHTML='';fit();go('game');run=1;busy=0;last=performance.now();requestAnimationFrame(loop)}
+function fin(){run=0;const w=sc[0]>sc[1]?0:sc[1]>sc[0]?1:2;
+ $('#res').textContent=['विजय','पराजय','बराबरी'][w];$('#res').className=w?w>1?'':'t1':'t0';
+ $('#sum').textContent=(w==0?'Victory':w==1?'Defeat':'Draw')+'. Your squad '+sc[0]+', rivals '+sc[1]+'.';
+ $('#tb').innerHTML='<tr><th>Operator<th>Kills<th>Deaths</tr>'+[...ALL].sort((a,b)=>b.k-a.k).map(e=>`<tr class=t${e.team}><td>${e===P?'<b>'+e.name+' (you)</b>':e.name}<td>${e.k}<td>${e.d}</tr>`).join('');
+ go('end')}
+async function queue(){
+ if(busy)return;busy=1;
+ const gk=document.querySelector('input[name=gun]:checked').value,nm=($('#cs').value.replace(/[^\w ]/g,'').trim()||'Rakshak_07').slice(0,14),ks=Object.keys(GUNS),rg=()=>ks[Math.random()*3|0];
+ P=mk(nm,0,gk);ALL=[P,mk('Meera47',0,rg()),mk('Arjun_X',0,rg()),mk('Zorawar',1,rg()),mk('RudraOP',1,rg()),mk('Kaali_Sniper',1,rg())];
+ const ul=$('#slots'),st=$('#mmst'),cities=['Mumbai','Delhi','Bengaluru','Hyderabad','Kolkata','Pune','Chennai','Jaipur'];
+ go('mm');ul.innerHTML='';st.textContent='Searching for players across India…';
+ for(const e of ALL){await wait(380);ul.insertAdjacentHTML('beforeend',`<li class=t${e.team}><b>${e.name}</b><span>${cities[Math.random()*8|0]}</span><em>${28+Math.random()*40|0} ms</em></li>`)}
+ for(let i=3;i>0;i--){st.textContent='Match found. Deploying in '+i;await wait(650)}
+ start()}
+$('#go').onclick=queue;$('#again').onclick=queue;$('#back').onclick=()=>go('lobby');
+})();
+</script>
+</body></html>
