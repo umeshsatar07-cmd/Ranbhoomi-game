@@ -99,6 +99,6 @@ See the LICENSE file for usage and distribution terms.
 
 ----
 
-Made with ❤️ for gaming enthusiasts
+Made with ❤️ for gaming enthusiasts.
 
 #Ranbhoomi #HTML5Game #JavaScript #BrowserGame #GameDevelopment
