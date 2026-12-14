@@ -97,7 +97,7 @@ It does not provide real-world combat training.
 
 See the LICENSE file for usage and distribution terms.
 
----
+----
 
 Made with ❤️ for gaming enthusiasts
 
