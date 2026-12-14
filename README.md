@@ -67,7 +67,9 @@ Matchmaking is simulated. Real-time player-versus-player multiplayer is not curr
 
 🌐 Live Demo
 
-Coming soon: GitHub Pages deployment.
+site is live at https://umeshsatar07-cmd.github.io/Ranbhoomi-game/
+
+Last deployed by umeshsatar07-cmd
 
 🧪 Development Status
 
